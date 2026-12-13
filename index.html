@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vuelo 0617 — Destino: Juliana</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Outfit:wght@300;400;600&display=swap">
+<style>
+@property --top{syntax:"<color>";inherits:true;initial-value:#2a3a7a}
+@property --bot{syntax:"<color>";inherits:true;initial-value:#f6a56b}
+:root{--night:#0d1530;--paper:#f6efe4;--ink:#1a1a2e;--rose:#ff6f91;--glass:rgba(255,255,255,.14);color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--night:#0d1530}}
+:root[data-theme="dark"]{--night:#0d1530}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100vh;background:var(--night);color:#fff;font-family:Outfit,system-ui,sans-serif;font-weight:300;overflow-x:hidden}
+h1,h2{font-family:"Instrument Serif",Georgia,serif;font-weight:400;margin:0}
+button,input{font:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid #ffd166;outline-offset:3px}
+.btn{background:var(--rose);color:#fff;border:0;border-radius:999px;padding:14px 24px;font-weight:600;min-height:48px}
+.btn.ghost{background:var(--glass);border:1px solid rgba(255,255,255,.3);color:#fff}
+.sky{position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,var(--top),var(--bot));transition:--top 2s,--bot 2s;overflow:hidden}
+.cloud{position:absolute;left:-40%;height:64px;width:240px;border-radius:64px;background:rgba(255,255,255,.28);filter:blur(12px);animation:drift var(--d) linear infinite}
+.flying .cloud{animation-duration:calc(var(--d) / 8)}
+@keyframes drift{to{transform:translateX(180vw)}}
+#pass{min-height:100vh;display:flex;align-items:center;max-width:720px;margin:0 auto;padding:20px}
+.ticket{width:100%;background:var(--paper);color:var(--ink);border-radius:18px;overflow:hidden;box-shadow:0 30px 60px rgba(0,0,0,.45)}
+.ticket img.hero{display:block;width:100%;height:290px;object-fit:cover;object-position:50% 0%}
+.ticket .main{padding:22px 24px}
+.ticket h1{font-size:clamp(2.4rem,10vw,3.4rem);line-height:1}
+.ticket p{margin:.5rem 0 0;line-height:1.5}
+.route{display:flex;align-items:center;gap:12px;margin:16px 0 0;font-weight:600}
+.route i{flex:1;border-top:2px dotted rgba(26,26,46,.4);position:relative}
+.route i::after{content:"✈";position:absolute;left:50%;top:-14px;font-style:normal;transform:translateX(-50%)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;margin-top:14px;font-size:.95rem}
+.invite{font-family:"Instrument Serif",serif;font-size:1.35rem;line-height:1.3;margin-top:16px}
+.stub{padding:18px 24px 22px;background:#eadfcd;border-top:2px dashed rgba(26,26,46,.35)}
+.stub label{display:block;font-weight:600;margin-bottom:4px}
+.stub small{display:block;opacity:.75;margin-bottom:10px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.stub input{flex:1;min-width:150px;border:2px solid rgba(26,26,46,.3);border-radius:12px;padding:12px;background:#fff;color:var(--ink);font-size:1.1rem;min-height:48px}
+#err{color:#b3123f;font-weight:600;margin-top:10px;min-height:1.4em}
+#fly{display:none;position:fixed;inset:0;flex-direction:column;justify-content:space-between;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px calc(env(safe-area-inset-bottom,0px) + 16px);text-shadow:0 1px 8px rgba(0,0,0,.4)}
+.hud{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.hud b{font-family:"Instrument Serif",serif;font-weight:400;font-size:2.2rem;display:block;line-height:1}
+.hud .r{text-align:right}
+.mid{flex:1;display:flex;justify-content:center;min-height:0}
+#plane{display:none}
+#map{width:min(100%,430px);height:100%;background:rgba(6,12,36,.55);border-radius:22px;border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(4px);padding:6px}
+#map svg{width:100%;height:100%;display:block}
+#plane{width:min(80vw,380px);background:none;border:0;padding:0;filter:drop-shadow(0 18px 20px rgba(0,0,0,.35));animation:bob 4s ease-in-out infinite}
+#plane img{display:block;width:100%;-webkit-mask-image:radial-gradient(ellipse at center,#000 52%,transparent 74%);mask-image:radial-gradient(ellipse at center,#000 52%,transparent 74%)}
+.flying #plane{animation:zoom 2s ease-in-out}
+#plane.shake{animation:shake .5s}
+@keyframes bob{50%{transform:translateY(-12px) rotate(-1.5deg)}}
+@keyframes zoom{40%{transform:translateX(18vw) scale(.9)}100%{transform:none}}
+@keyframes shake{25%{transform:translateX(-8px) rotate(-3deg)}75%{transform:translateX(8px) rotate(3deg)}}
+.bar{position:relative;height:6px;border-radius:6px;background:rgba(255,255,255,.3);margin:0 8px 22px}
+.fill{position:absolute;inset:0 auto 0 0;border-radius:6px;background:#fff;transition:width 1.8s}
+.dot{position:absolute;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:rgba(255,255,255,.7)}
+.dot.big{width:16px;height:16px;margin:-8px;background:var(--rose);border:2px solid #fff}
+.acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+dialog{border:0;border-radius:22px;padding:0;max-width:min(94vw,480px);width:100%;max-height:90vh;background:var(--paper);color:var(--ink);overflow:auto;text-shadow:none}
+dialog::backdrop{background:rgba(5,8,20,.65)}
+.body{padding:22px 22px 8px}
+.stamp{width:84px;height:84px;border:3px solid var(--rose);color:var(--rose);border-radius:50%;display:grid;place-items:center;text-align:center;font-weight:600;font-size:.8rem;line-height:1.15;transform:rotate(-12deg);margin:0 0 12px;animation:stamp .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes stamp{from{transform:scale(2.4) rotate(-30deg);opacity:0}}
+.body h2{font-size:2rem;line-height:1.05}
+.body .date{opacity:.65;margin:.3rem 0 .8rem}
+.body p{line-height:1.6;margin:0 0 14px}
+.media{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 22px 10px}
+.pic{flex:0 0 82%;scroll-snap-align:center;aspect-ratio:4/5;border-radius:16px;background:linear-gradient(160deg,#2c3f85,#f08a5d);display:grid;place-items:center;text-align:center;color:#fff;padding:16px;font-family:"Instrument Serif",serif;font-size:1.3rem;overflow:hidden}
+.pic img,.pic video{width:100%;height:100%;object-fit:cover;border-radius:16px}
+.dbar{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;padding:14px 22px 20px}
+.x{background:none;border:1px solid rgba(26,26,46,.35);border-radius:999px;padding:10px 16px;color:var(--ink);min-height:48px}
+.dbar .btn{flex:1}
+.pp{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:0 22px}
+.st{aspect-ratio:1;border-radius:14px;border:2px dashed rgba(26,26,46,.25);background:none;color:var(--ink);font-size:.72rem;line-height:1.2;padding:6px}
+.st.on{border:3px solid var(--rose);color:var(--rose);font-weight:600}
+#lb{background:#000;max-width:100vw;max-height:100vh;border-radius:0;width:100%;height:100%}
+#lb img{width:100%;height:calc(100% - 70px);object-fit:contain;touch-action:pinch-zoom}
+#lb .x{margin:10px;color:#fff;border-color:#fff}
+#sello{display:none;position:fixed;inset:0;z-index:80;align-items:center;justify-content:center;background:rgba(5,8,20,.6)}
+.pagina{width:min(82vw,320px);aspect-ratio:1;background:var(--paper);border-radius:14px;display:grid;place-items:center;box-shadow:0 20px 50px rgba(0,0,0,.5);background-image:repeating-linear-gradient(0deg,transparent 0 22px,rgba(26,26,46,.06) 22px 23px)}
+.sello{width:78%;aspect-ratio:1;border:5px double var(--rose);border-radius:50%;color:var(--rose);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;transform:rotate(-10deg);animation:slam .45s cubic-bezier(.2,1.5,.4,1) .15s both;overflow:hidden;font-weight:600;text-shadow:none;font-size:.9rem}
+.sello b{font-family:"Instrument Serif",serif;font-weight:400;font-size:1.9rem;line-height:1}
+.sello img{width:44%;aspect-ratio:1;object-fit:cover;border-radius:50%;opacity:.9}
+@keyframes slam{from{transform:scale(3) rotate(-35deg);opacity:0}60%{opacity:1}}
+#ppd.lib{background:#0f1d44;color:#f1e3b2;border:2px solid #c9a24a}
+.lib .x{color:#f1e3b2;border-color:#c9a24a}
+.cover{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;width:100%;padding:44px 20px;background:none;border:0;color:#e8c872}
+.cover .em{width:96px;height:96px;border:3px double #e8c872;border-radius:50%;display:grid;place-items:center;font-size:2.6rem}
+.cover h2{font-size:2.4rem;color:#e8c872}
+.hoja{background:var(--paper);color:var(--ink);border-radius:6px;margin:14px;padding:16px;min-height:330px;transform-origin:left;animation:flipin .5s}
+@keyframes flipin{from{transform:perspective(900px) rotateY(-80deg);opacity:.3}}
+.hoja h3{font-family:"Instrument Serif",serif;font-weight:400;font-size:1.5rem;margin:0 0 10px}
+.hoja .f{margin:0 0 8px;line-height:1.35}
+.foto{float:right;width:96px;height:120px;border:2px dashed rgba(26,26,46,.3);margin:0 0 8px 10px;display:grid;place-items:center;font-size:.75rem;opacity:.7;object-fit:cover}
+.g6{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.ms{aspect-ratio:1.05;display:flex;flex-direction:column;align-items:center;justify-content:center;background:none;border:2px dashed rgba(26,26,46,.2);color:transparent;font-size:.7rem;line-height:1.2;padding:4px}
+.ms.on{border-style:solid;border-color:currentColor;transform:rotate(var(--r));font-weight:600}
+.ms.big.on{border-style:double;border-width:5px}
+.ms0{border-radius:50%}.ms1{border-radius:8px}.ms2{border-radius:50%/38%}
+.ms b{font-size:1rem;font-weight:600}
+.nav{display:flex;gap:8px;justify-content:space-between;align-items:center;padding:4px 14px 18px}
+.heart{position:fixed;bottom:-30px;z-index:60;pointer-events:none;animation:up linear forwards}
+@keyframes up{to{transform:translateY(-110vh) translateX(var(--dx));opacity:0}}
+@media (prefers-reduced-motion:reduce){.cloud,#plane,.heart,.stamp,.sello{animation:none}.heart{display:none}.fill,.sky{transition:none}}
+:root{--rose:#4cc3ff;--cel:#7fd3ff;--glass:rgba(7,26,58,.5)}
+.btn{background:linear-gradient(180deg,#8fdcff,#3aaae6);color:#04203c;box-shadow:0 6px 18px rgba(58,170,230,.35)}
+.btn.ghost{background:var(--glass);color:#eaf6ff;border:1px solid rgba(127,211,255,.45);backdrop-filter:blur(10px);box-shadow:none}
+.ticket{background:#eaf6ff;border:1px solid #bfe3f8}
+.ticket h1{color:#0b2a52;letter-spacing:.01em}
+.stub{background:#cfe9fa}
+.hud>div{background:var(--glass);backdrop-filter:blur(10px);border:1px solid rgba(127,211,255,.35);border-radius:16px;padding:10px 14px}
+#fly>div:last-child{background:var(--glass);backdrop-filter:blur(14px);border:1px solid rgba(127,211,255,.35);border-radius:22px;padding:16px 14px 12px}
+.bar{height:8px;background:rgba(255,255,255,.2);margin:6px 8px 18px}
+.fill{background:linear-gradient(90deg,#7fd3ff,#fff)}
+.dot{background:rgba(255,255,255,.8)}
+.dot.big{background:var(--cel);border-color:#fff;box-shadow:0 0 10px var(--cel)}
+#map{border-color:rgba(127,211,255,.45);box-shadow:inset 0 0 40px rgba(127,211,255,.18)}
+.pu{animation:pu 1.6s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pu{from{transform:scale(1);opacity:.9}to{transform:scale(6);opacity:0}}
+dialog{background:linear-gradient(180deg,#0e2c57,#08193a);color:#eaf6ff;border:1px solid rgba(127,211,255,.4)}
+dialog::backdrop{background:rgba(3,10,26,.7);backdrop-filter:blur(4px)}
+.x{color:#eaf6ff;border-color:rgba(127,211,255,.5)}
+.body .date{opacity:.9;color:var(--cel)}
+.stamp{color:var(--cel);border-color:var(--cel)}
+.pic{border-radius:18px;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.st{color:#eaf6ff;border-color:rgba(127,211,255,.3)}
+#ppd.lib{background:linear-gradient(160deg,#6fcbf7,#2a86c9);color:#fff;border:2px solid #d9f2ff}
+.cover,.cover h2{color:#fff}
+.cover .em{border-color:#fff}
+.lib .x{color:#fff;border-color:rgba(255,255,255,.75)}
+.pic img,.pic video{object-fit:contain;background:#06142e}
+.media{position:relative;display:block;overflow:hidden;aspect-ratio:4/5;margin:0 22px 10px;padding:0;border-radius:18px;background:#06142e;cursor:pointer}
+.media .pic{position:absolute;inset:0;flex:none;aspect-ratio:auto;border-radius:0;box-shadow:none;opacity:0;transition:opacity .9s}
+.media .pic.on{opacity:1}
+.media .pic img{animation:kb 6s ease-out both}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.06)}}
+.bars{display:flex;gap:4px;margin:0 22px 8px}
+.bars i{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.25);overflow:hidden;position:relative}
+.bars i.d::after,.bars i.a::after{content:'';position:absolute;inset:0;background:#7fd3ff}
+.bars i.a::after{transform-origin:left;animation:fillb 3.2s linear both}
+.bars.p i.a::after{animation-play-state:paused}
+@keyframes fillb{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.zb{display:block;margin:0 22px 10px auto;min-height:36px;padding:6px 14px}
+.media{aspect-ratio:auto;height:min(60vh,540px)}
+.media:empty{display:none}
+#card[open]{display:flex;flex-direction:column;max-height:94vh;max-height:94dvh;overflow:hidden}
+#card .body{flex:0 1 auto;max-height:36vh;max-height:36dvh;overflow-y:auto;padding:16px 20px 4px}
+#card .stamp{width:52px;height:52px;font-size:.58rem;border-width:2px;margin:0 0 6px}
+#card .body h2{font-size:1.5rem}
+#card .body .date{margin:.2rem 0 .5rem;font-size:.85rem}
+#card .body p{font-size:.95rem;line-height:1.45;margin:0 0 8px}
+#card .media{flex:1 1 auto;height:auto!important;min-height:200px;aspect-ratio:auto!important;margin:0 20px 8px}
+#card .bars,#card .zb{flex:0 0 auto}
+#card .zb{margin:0 20px 6px auto}
+#card .dbar{flex:0 0 auto;padding:8px 20px 14px}
+.media .pic{display:block;padding:0;background:#06142e}
+.media .pic img,.media .pic video{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:contain;border-radius:0;background:#06142e}
+</style>
+</head>
+<body>
+<div class="sky" id="sky" aria-hidden="true"></div>
+
+<section id="pass" aria-label="Pase de abordar">
+  <div class="ticket">
+    <img class="hero" src="media/foto001.jpg" alt="Juliana y Samuel">
+    <div class="main">
+      <h1>Vuelo 0617</h1>
+      <div class="route"><span>SAM</span><i></i><span>JUL</span></div>
+      <div class="grid"><span>Piloto al mando:<br><b>Juliana</b></span><span>Copiloto:<br><b>Samuel</b></span><span>Hora de salida:<br><b>06:17</b></span><span>Puerta:<br><b>17</b></span></div>
+      <p class="invite">Piloto Juliana, hoy te invitamos a tu primer vuelo. Bienvenida a bordo. Que tengas un buen viaje.</p>
+    </div>
+    <div class="stub">
+      <label for="clave">Para encender motores, ingresa tu clave de despegue</label>
+      <small>Pista: el día en que por fin nos vimos.</small>
+      <div class="row"><input id="clave" inputmode="numeric" autocomplete="off" placeholder="Clave"><button class="btn" id="board">Despegar</button></div>
+      <div id="err" role="alert"></div>
+    </div>
+  </div>
+</section>
+
+<main id="fly">
+  <div class="hud">
+    <div><small id="esc">Escala</small><b id="days">0</b><small>días juntos</small></div>
+    <div class="r"><small id="dt"></small><b>10.000 ft</b><small>Mach 0,8 de cariño</small></div>
+  </div>
+  <div class="mid"><button id="plane" aria-label="Tu Kfir: tócalo"><img src="media/foto002.jpg" alt="Kfir"></button></div>
+  <div>
+    <div class="bar" id="bar"><div class="fill" id="fill"></div></div>
+    <div class="acts">
+      <button class="btn ghost" id="pp">Pasaporte</button>
+      <button class="btn ghost" id="prev" aria-label="Escala anterior">‹ Anterior</button>
+      <button class="btn" id="next">Siguiente escala</button>
+      <button class="btn ghost" id="music" aria-pressed="false">Música</button>
+      <button class="btn ghost" id="voz" aria-pressed="true">Voz: sí</button>
+    </div>
+  </div>
+</main>
+
+<div id="sello" aria-hidden="true"><div class="pagina"><div class="sello"></div></div></div>
+<dialog id="card" aria-label="Escala"></dialog>
+<dialog id="ppd" aria-label="Pasaporte"></dialog>
+<dialog id="lb" aria-label="Foto"><img id="lbi" alt=""><button class="x" id="lbx">Cerrar</button></dialog>
+
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+
+  /* ===== EDITA AQUÍ ===== */
+  var CLAVES=['200126','20012026'];            // clave (solo números; acepta 20/01/26, 20-01-2026, etc.)
+  var INICIO=new Date(2025,5,17), FIN=new Date(2026,11,17);
+  var VOZ={auto:true,velocidad:0.8,tono:1,soloEspeciales:false};   // voz automática
+  var ESPECIALES=['2026-01-20','2026-05-28','2026-07-08'];
+  var RUTA={origen:'Medellín',destino:'Santa Marta'};
+  var DEST={'2026-01-20':1,'2026-05-28':0,'2026-07-08':1};   // 0 = Medellín (tú), 1 = Santa Marta (ella): a dónde viaja el avión ese día.   // CAMBIA las ciudades (Bogotá, Medellín, Cali, Barranquilla, Cartagena, Bucaramanga, Cúcuta, Santa Marta, Pereira, Manizales, Armenia, Ibagué, Neiva, Pasto, Villavicencio, Montería, Valledupar, Tunja)
+  var FOTO_PILOTO='media/foto003.jpg';                      // foto de Juliana para la página de datos del pasaporte
+  // Fotos y videos por fecha: FOTOS['2026-01-20']=['foto1.jpg','foto2.jpg',...]
+  var FOTOS={'2026-02-17':['media/foto004.jpg'],'2026-03-17':['media/foto005.jpg'],'2026-05-17':['media/foto006.jpg'],'2026-08-17':['media/foto007.jpg'],'2026-09-17':['media/foto008.jpg'],'2026-12-17':['media/foto009.jpg'],'2025-09-17':['media/foto010.jpg','media/foto011.jpg','media/foto012.jpg'],'2025-10-17':['media/foto013.jpg'],'2025-11-17':['media/foto014.jpg'],'2026-04-17':['media/foto015.jpg'],'2026-07-17':['media/foto016.jpg','media/foto017.jpg','media/foto018.jpg','media/foto019.jpg','media/foto020.jpg','media/foto021.jpg','media/foto022.jpg']}, VIDEOS={'2025-06-17':'media/video001.mp4','2026-01-20':'media/video002.mp4','2026-05-28':'media/video003.mp4','2026-07-08':'media/video004.mp4'};
+  
+  FOTOS['2025-07-17']=['media/foto023.jpg'];
+  FOTOS['2025-08-17']=['media/foto024.jpg','media/foto025.jpg'];
+  FOTOS['2025-12-17']=['media/foto026.jpg','media/foto027.jpg'];
+  FOTOS['2026-01-17']=['media/foto028.jpg','media/foto029.jpg'];
+  FOTOS['2026-06-17']=['media/foto030.jpg'];
+  FOTOS['2026-10-17']=['media/foto031.jpg'];
+  FOTOS['2026-11-17']=['media/foto032.jpg'];
+  FOTOS['2026-05-28']=['media/foto033.jpg'];
+  FOTOS['2025-10-17']=FOTOS['2025-10-17'].concat(['media/foto034.jpg']);
+  FOTOS['2025-11-17']=FOTOS['2025-11-17'].concat(['media/foto035.jpg']);
+  FOTOS['2026-02-17']=FOTOS['2026-02-17'].concat(['media/foto036.jpg']);
+  FOTOS['2026-07-17']=FOTOS['2026-07-17'].concat(['media/foto037.jpg','media/foto038.jpg']);
+  VIDEOS['2026-02-17']=['media/video005.mp4','media/video006.mp4'];
+  VIDEOS['2026-12-17']='media/video007.mp4';
+  FOTOS['2025-11-17']=FOTOS['2025-11-17'].concat(['media/foto039.jpg']);
+  FOTOS['2025-12-17']=FOTOS['2025-12-17'].concat(['media/foto040.jpg']);
+  VIDEOS['2025-11-17']='media/video008.mp4';
+  VIDEOS['2025-12-17']='media/video009.mp4';
+
+  var AUDIOS={'2025-06-17':'media/audio001.m4a','2025-07-17':'media/audio002.m4a','2025-08-17':'media/audio003.m4a','2025-09-17':'media/audio004.m4a','2025-10-17':'media/audio005.m4a','2025-11-17':'media/audio006.m4a','2025-12-17':'media/audio007.m4a','2026-01-17':'media/audio008.m4a','2026-01-20':'media/audio009.m4a','2026-02-17':'media/audio010.m4a','2026-03-17':'media/audio011.m4a','2026-04-17':'media/audio012.m4a','2026-05-17':'media/audio013.m4a','2026-05-28':'media/audio014.m4a','2026-06-17':'media/audio015.m4a','2026-07-08':'media/audio016.m4a','2026-07-17':'media/audio017.m4a','2026-08-17':'media/audio018.m4a','2026-09-17':'media/audio019.m4a','2026-10-17':'media/audio020.m4a','2026-11-17':'media/audio021.m4a','2026-12-17':'media/audio022.m4a'};
+     // AUDIOS['2026-01-20']='mi-voz.m4a' reemplaza la voz automática en esa escala
+  
+  var TEXTOS={
+'2025-06-17':{t:'Despegue con mi piloto',x:'El 17 de junio encendimos motores sin saber que ibas a tomar el mando de todo. Desde ese primer cruce contigo, supe que este rumbo valía la pena.'},
+'2025-07-17':{t:'Primer mes en el aire',x:'Un mes sumando kilómetros en la distancia sin perder la frecuencia. Qué gusto tenerte al frente de este Kfir, mi negra.'},
+'2025-08-17':{t:'Rumbo firme y claro',x:'Torre de control reporta que seguimos ganando altura entre mensajes y risas. A tu lado, hasta la espera se siente más liviana.'},
+'2025-09-17':{t:'Altitud de crucero',x:'Ya vamos en ritmo estable, mi niña, compartiendo días a pesar de las ciudades que nos separan. Cada charla contigo me acomoda el día.'},
+'2025-10-17':{t:'Ajustando el plan de vuelo',x:'Cien por ciento concentrado en no soltarte ni un segundo en el radar. Qué bien se siente tenerte como capitán de este viaje.'},
+'2025-11-17':{t:'Frecuencia sin interferencia',x:'Entre tanta rutina, tu voz sigue siendo la señal más clara que escucho en cabina. Seguimos avanzando, el amor de mi vida.'},
+'2025-12-17':{t:'Cerrando el año volando',x:'Seis meses sosteniendo este vuelo con paciencia y cariño del bueno. Que lo que viene nos acerque todavía más.'},
+'2026-01-17':{t:'Preparando aproximación',x:'El radar ya marca el mes siete y el corazón me acelera un poquito más. Falta nada para dejar las pantallas y vernos frente a frente.'},
+'2026-01-20':{t:'Por fin frente a frente',x:'El día en que por fin te tuve cerca y el avión dejó de ser solo un mapa en mi cabeza. Verte en persona fue el mejor aterrizaje que podía pedir.'},
+'2026-02-17':{t:'Eco de ese encuentro',x:'Después de haberte sentido tan cerca, volver a la distancia cuesta un poco más. Aun así, seguimos firmes en el aire.'},
+'2026-03-17':{t:'Cruzando nubes grises',x:'Hubo días de turbulencia donde tocó apretar cinturones y hablar con calma. No nos soltamos y seguimos volando, mi negra.'},
+'2026-04-17':{t:'Cielo despejado otra vez',x:'Pasó la tormenta y el horizonte volvió a verse limpio desde la cabina. Qué alivio seguir construyendo esto contigo.'},
+'2026-05-17':{t:'Once meses en ruta',x:'Casi un año entero llevando este Vuelo 0617 con ganas y ternura. Ya casi llega el momento de volver a coincidir.'},
+'2026-05-28':{t:'Segundo encuentro en tierra',x:'Volver a verte el 28 de mayo fue confirmar que lo nuestro no es casualidad. Estar contigo de nuevo me dejó el alma tranquila.'},
+'2026-06-17':{t:'Un año de vuelo',x:'Doce meses desde aquel 17 de junio en que arrancó esta historia. Gracias por pilotear este año con tanta paciencia, mi niña.'},
+'2026-07-08':{t:'Reencuentro que marca el rumbo',x:'Volverte a ver el 8 de julio me recordó por qué vale la pena cada kilómetro recorrido. Cada vez que nos encontramos, el tiempo se queda corto.'},
+'2026-07-17':{t:'Trece meses sumando millas',x:'Seguimos ganando experiencia en este viaje de dos que se entienden a su manera. Como tu copiloto, sigo aquí, firme en mi puesto.'},
+'2026-08-17':{t:'Viento a favor',x:'Catorce meses avanzando con buen pulso y sin perder el norte. Contigo hasta los días normales tienen otro sabor.'},
+'2026-09-17':{t:'Recta final en altura',x:'Quince meses en el aire y la meta ya empieza a asomarse en el horizonte. Qué orgullo ver lo lejos que hemos llegado.'},
+'2026-10-17':{t:'Dieciséis meses contigo',x:'Seguimos sumando escalas con la misma complicidad de siempre. Ya se siente cerca el cierre de este plan de vuelo.'},
+'2026-11-17':{t:'Último tramo antes de bajar',x:'Diecisiete meses volando juntos y contando los días para el final de este trayecto. Prepárate, mi negra, que ya casi llegamos.'},
+'2026-12-17':{t:'Bienvenida a casa, piloto',x:'Hoy aterriza este Vuelo 0617 después de dieciocho meses compartidos, el amor de mi vida. Gracias por guiarme hasta aquí; lo mejor apenas comienza.'}
+  };
+  /* ======================= */
+
+  function iso(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+  var S=[],i,m,d;
+  function add(d,big){var k=iso(d),o=TEXTOS[k]||{};S.push({d:d,k:k,big:big,t:o.t||'Escala',x:o.x||'Otro tramo de este vuelo a tu lado.',fotos:FOTOS[k]||[],video:VIDEOS[k]||''})}
+  for(m=0;m<=18;m++)add(new Date(2025,5+m,17),false);
+  ESPECIALES.forEach(function(e){var p=e.split('-');add(new Date(+p[0],p[1]-1,+p[2]),true)});
+  S.sort(function(a,b){return a.d-b.d});
+  var N=S.length,cur=-1,maxv=-1,shown=0,ok=false;
+  try{if(location.hash==='#reiniciar'){localStorage.removeItem('v0617');localStorage.removeItem('v0617ok')}var sv=localStorage.getItem('v0617');if(sv!==null&&+sv>=0&&+sv<N)maxv=+sv}catch(e){}
+  try{ok=localStorage.getItem('v0617ok')==='1'}catch(e){}
+  var fmt=function(d){return d.toLocaleDateString('es-CO',{day:'numeric',month:'long',year:'numeric'})};
+  var daysOf=function(i){return Math.round((S[i].d-INICIO)/864e5)};
+  var locked=function(i){return i===N-1&&new Date()<FIN&&location.hash!=='#probar'};
+
+  // Voz
+  var vozOn=VOZ.auto,synth=window.speechSynthesis;
+  function pick(){var vs=synth.getVoices(),p=['es-CO','es-MX','es-US','es-419'],k,j;
+    for(k=0;k<p.length;k++)for(j=0;j<vs.length;j++)if(vs[j].lang.replace('_','-')===p[k])return vs[j];
+    for(j=0;j<vs.length;j++)if(vs[j].lang.slice(0,2)==='es')return vs[j];return null}
+  function say(t,k){if(!vozOn)return;stopAud();if(k&&AUDIOS[k]){if(synth)synth.cancel();aud=A;A.src=toBlobUrl(AUDIOS[k]);A.play().catch(function(){});return}if(!synth)return;synth.cancel();var u=new SpeechSynthesisUtterance(t);u.lang='es-CO';var v=best();if(v)u.voice=v;u.rate=VOZ.velocidad;u.pitch=VOZ.tono;synth.speak(u)}
+  var aud=null;function stopAud(){if(aud){aud.pause();aud=null}}
+  function best(){var vs=synth.getVoices().filter(function(v){return v.lang.slice(0,2)==='es'}),b=null,bs=-99;
+    vs.forEach(function(v){var s=0,n=v.name.toLowerCase(),l=v.lang.replace('_','-');
+      if(/natural|premium|enhanced|neural|siri|google/.test(n))s+=5;
+      if(/paulina|monica|mónica|sabina|helena|diego|jorge|juan|angelica|angélica|francisca|catalina/.test(n))s+=2;
+      if(l==='es-CO')s+=3;else if(l==='es-MX'||l==='es-US'||l==='es-419')s+=2;
+      if(/compact|eloquence|novelty/.test(n))s-=6;
+      if(s>bs){bs=s;b=v}});return b}
+  var BC={};
+  function toBlobUrl(u){
+    if(!u||u.indexOf('data:')!==0)return u;
+    if(BC[u])return BC[u];
+    try{var p=u.indexOf(','),mime=u.slice(5,u.indexOf(';')),bin=atob(u.slice(p+1)),arr=new Uint8Array(bin.length),k;
+      for(k=0;k<bin.length;k++)arr[k]=bin.charCodeAt(k);
+      BC[u]=URL.createObjectURL(new Blob([arr],{type:mime}));return BC[u]}catch(e){return u}
+  }
+  var A=new Audio();
+  function unlock(){A.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';A.play().catch(function(){});if(synth)synth.speak(new SpeechSynthesisUtterance(''))}
+  $('voz').onclick=function(){vozOn=!vozOn;this.setAttribute('aria-pressed',vozOn);this.textContent='Voz: '+(vozOn?'sí':'no');if(!vozOn){stopAud();if(synth)synth.cancel()}};
+
+  // Cielo
+  var sky=$('sky'),PAL=[['#2a3a7a','#f6a56b'],['#2f66c4','#bfe3ff'],['#4a2a6b','#f08a5d'],['#0d1530','#1b2a5c']];
+  for(i=0;i<6;i++){var c=document.createElement('div');c.className='cloud';c.style.top=(8+Math.random()*80)+'%';c.style.setProperty('--d',(60+Math.random()*50)+'s');c.style.animationDelay=(-Math.random()*60)+'s';sky.appendChild(c)}
+  function hex(h){return [1,3,5].map(function(k){return parseInt(h.substr(k,2),16)})}
+  function mix(a,b,t){var x=hex(a),y=hex(b);return 'rgb('+x.map(function(v,k){return Math.round(v+(y[k]-v)*t)}).join(',')+')'}
+  function paint(i){var p=i/(N-1)*3,k=Math.min(2,Math.floor(p)),t=p-k,r=document.documentElement.style;
+    r.setProperty('--top',mix(PAL[k][0],PAL[k+1][0],t));r.setProperty('--bot',mix(PAL[k][1],PAL[k+1][1],t))}
+  paint(0);
+  var bar=$('bar');
+  S.forEach(function(s,k){var e=document.createElement('i');e.className='dot'+(s.big?' big':'');e.style.left=(k/(N-1)*100)+'%';bar.appendChild(e)});
+
+  function heart(){var h=document.createElement('div');h.className='heart';h.textContent=['❤️','💗','💞','💖'][Math.floor(Math.random()*4)];
+    h.style.left=Math.random()*95+'%';h.style.fontSize=(18+Math.random()*22)+'px';h.style.setProperty('--dx',(Math.random()*80-40)+'px');
+    h.style.animationDuration=(4+Math.random()*3)+'s';document.body.appendChild(h);setTimeout(function(){h.remove()},7500)}
+  function burst(n){for(var k=0;k<n;k++)setTimeout(heart,k*80)}
+  function count(to){var from=shown,t0=performance.now();shown=to;
+    (function f(t){var p=Math.min(1,(t-t0)/1800);$('days').textContent=Math.round(from+(to-from)*p);if(p<1)requestAnimationFrame(f)})(t0)}
+  function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;return e}
+
+  function go(k,instant){
+    var old=cur;cur=k;paint(k);mapTo(k,instant||old<0||old===k);$('fill').style.width=(k/(N-1)*100)+'%';
+    $('esc').textContent='Escala '+(k+1)+' de '+N;$('dt').textContent=fmt(S[k].d);count(daysOf(k));
+    if(instant||old===k){card(k);return}
+    var f=$('fly');f.classList.add('flying');setTimeout(function(){f.classList.remove('flying');stamp(k,function(){card(k)})},S[k].big?5200:1900);
+  }
+  function stamp(k,cb){
+    if(locked(k)){cb();return}
+    var s=S[k],o=$('sello'),r=o.querySelector('.sello');r.innerHTML='';
+    if(s.fotos.length){var im=document.createElement('img');im.src=s.fotos[0];im.alt='';r.appendChild(im)}
+    r.appendChild(el('span','','Vuelo 0617'));
+    r.appendChild(el('b','',s.d.toLocaleDateString('es-CO',{day:'numeric',month:'short',year:'numeric'})));
+    r.appendChild(el('span','',s.big?'Aterrizaje':(k===N-1?'Destino final':'Escala '+(k+1)+' de '+N)));
+    o.style.display='flex';
+    var done=false;function fin(){if(done)return;done=true;o.style.display='none';o.onclick=null;cb()}
+    o.onclick=fin;setTimeout(fin,2600)}
+  function card(k){
+    var s=S[k],dl=$('card'),lk=locked(k),b=el('div','body');
+    b.appendChild(el('div','stamp',lk?'Pronto':(s.big?'Aterrizaje':'Escala '+(k+1))));
+    b.appendChild(el('h2','',lk?'Tu aterrizaje está cerca':s.t));
+    b.appendChild(el('div','date',(s.big?'Copiloto Samuel reporta · ':'Torre de control · ')+fmt(s.d)+(lk?'':' · día '+daysOf(k))));
+    var msg=lk?'Piloto Juliana, la pista se abre el 17 de diciembre. Faltan '+Math.ceil((FIN-new Date())/864e5)+' días para aterrizar.':s.x;
+    b.appendChild(el('p','',msg));
+    dl.innerHTML='';dl.appendChild(b);
+    if(!lk){
+      var md=el('div','media');
+      s.fotos.forEach(function(u){var a=el('div','pic'),im=document.createElement('img');im.src=u;im.alt=s.t;im.onclick=function(){$('lbi').src=u;$('lb').showModal()};a.appendChild(im);md.appendChild(a)});
+      [].concat(s.video||[]).forEach(function(src){var a=el('div','pic'),v=document.createElement('video');v.src=toBlobUrl(src);v.preload='auto';v.controls=true;v.playsInline=true;a.appendChild(v);md.appendChild(a)});
+      
+      dl.appendChild(md);
+      var pls=md.children,pi=0,pt=null,paused=false,q;
+      if(pls.length)pls[0].classList.add('on');var v0=pls.length===1&&pls[0].querySelector('video');if(v0)v0.play().catch(function(){});
+      Array.prototype.forEach.call(md.querySelectorAll('img'),function(i2){i2.onclick=null});
+      if(pls.length>1){
+        var bars=el('div','bars');for(q=0;q<pls.length;q++)bars.appendChild(document.createElement('i'));
+        dl.insertBefore(bars,md);
+        var nxt=function(){if(!paused)shw((pi+1)%pls.length)};
+        var shw=function(n){
+          pi=n;clearTimeout(pt);
+          for(q=0;q<pls.length;q++)pls[q].classList.toggle('on',q===n);
+          for(q=0;q<bars.children.length;q++)bars.children[q].className=q<n?'d':(q===n?'a':'');
+          var v=pls[n].querySelector('video');
+          if(v){v.currentTime=0;v.onended=nxt;v.play().catch(function(){v.muted=true;v.play().catch(function(){pt=setTimeout(nxt,3200)})})}
+          else pt=setTimeout(nxt,3200);
+        };
+        shw(0);
+        md.onclick=function(ev){if(ev&&ev.target&&ev.target.tagName==='VIDEO')return;
+          var v=pls[pi].querySelector('video');
+          if(!paused){paused=true;clearTimeout(pt);bars.classList.add('p');if(v)v.pause()}
+          else{paused=false;bars.classList.remove('p');if(v){v.play()}else pt=setTimeout(nxt,3200)}
+        };
+        dl.addEventListener('close',function(){clearTimeout(pt)},{once:true});
+      }
+      if(s.fotos.length){var zb=el('button','x zb','Ampliar foto');
+        zb.onclick=function(){var im=pls[pi].querySelector('img');if(im){paused=true;clearTimeout(pt);if(typeof bars!=='undefined'&&bars)bars.classList.add('p');$('lbi').src=im.src;$('lb').showModal()}};
+        dl.insertBefore(zb,md.nextSibling)}
+      var its=md.children;
+      if(its.length>1){var ix=0,tm=null,stp=function(){clearInterval(tm)};
+        tm=setInterval(function(){
+          if(its[ix].querySelector('video')){stp();return}
+          ix=(ix+1)%its.length;
+          md.scrollTo({left:its[ix].offsetLeft-its[0].offsetLeft,behavior:'smooth'});
+          if(its[ix].querySelector('video'))stp();
+        },3200);
+        ['pointerdown','wheel','touchstart'].forEach(function(ev){md.addEventListener(ev,stp,{passive:true})});
+        dl.addEventListener('close',stp,{once:true});
+      }
+      if(maxv<k){maxv=k;try{localStorage.setItem('v0617',k)}catch(e){}}
+    }
+    var bb=el('div','dbar'),cl=el('button','x','Cerrar');cl.onclick=function(){dl.close()};bb.appendChild(cl);
+    var ls=el('button','x','Escuchar');ls.onclick=function(){var w=vozOn;vozOn=true;say(lk?msg:s.t+'. '+s.x,lk?0:s.k);vozOn=w};bb.appendChild(ls);
+    if(k>0){var pv=el('button','x','‹ Anterior');pv.onclick=function(){dl.close();go(k-1,true)};bb.insertBefore(pv,ls)}
+    var ps=el('button','x','Pausar');ps.onclick=function(){
+      if(aud&&!aud.paused){aud.pause();ps.textContent='Reanudar'}
+      else if(aud&&aud.paused&&aud.currentTime>0&&!aud.ended){aud.play();ps.textContent='Pausar'}
+      else if(synth&&synth.speaking&&!synth.paused){synth.pause();ps.textContent='Reanudar'}
+      else if(synth&&synth.paused){synth.resume();ps.textContent='Pausar'}};
+    ls.addEventListener('click',function(){ps.textContent='Pausar'});bb.appendChild(ps);
+    if(k<N-1&&!lk){var nx=el('button','btn','Seguir volando');nx.onclick=function(){dl.close();go(k+1)};bb.appendChild(nx)}
+    dl.appendChild(bb);
+    if(!dl.open)dl.showModal();
+    if(s.big||k===N-1)burst(lk?0:20);
+    if(!VOZ.soloEspeciales||s.big||k===N-1)say(lk?msg:s.t+'. '+s.x,lk?0:s.k);
+  }
+  $('card').addEventListener('close',function(){stopAud();if(synth)synth.cancel()});
+  $('lbx').onclick=function(){$('lb').close()};
+
+  // Check-in
+  function enter(){unlock();$('pass').style.display='none';$('fly').style.display='flex';buildMap();go(0,false)}
+  function check(){var v=$('clave').value.replace(/\D/g,'');
+    if(CLAVES.indexOf(v)>-1){try{localStorage.setItem('v0617ok','1')}catch(e){}enter()}
+    else{$('err').textContent='Torre de control: clave incorrecta. Intente de nuevo, piloto.'}}
+  $('board').onclick=check;
+  $('clave').addEventListener('keydown',function(e){if(e.key==='Enter')check()});
+  if(ok)$('clave').placeholder='Clave (ya la tienes)';
+
+  $('prev').onclick=function(){unlock();if(cur>0)go(cur-1,true)};
+  $('next').onclick=function(){unlock();if(cur<N-1)go(cur+1);else card(cur)};
+  $('plane').onclick=function(){var p=$('plane');p.classList.add('shake');heart();heart();setTimeout(function(){p.classList.remove('shake')},500)};
+
+  $('pp').onclick=function(){
+    var dl=$('ppd');dl.innerHTML='';
+    var b=el('div','body');b.appendChild(el('h2','','Pasaporte'));b.appendChild(el('div','date',(maxv+1)+' de '+N+' sellos'));dl.appendChild(b);
+    var g=el('div','pp');
+    S.forEach(function(s,k){var on=k<=maxv,e=el('button','st'+(on?' on':''),on?s.d.toLocaleDateString('es-CO',{day:'numeric',month:'short',year:'2-digit'})+' '+s.t:'?');
+      if(on)e.onclick=function(){dl.close();go(k,true)};g.appendChild(e)});
+    dl.appendChild(g);
+    var bb=el('div','dbar'),cl=el('button','x','Cerrar');cl.onclick=function(){dl.close()};bb.appendChild(cl);dl.appendChild(bb);dl.showModal();
+  };
+
+  /* ===== MAPA ===== */
+  var CO=[[-71.7,12.45],[-72.5,11.9],[-73.3,11.3],[-74.2,11.3],[-74.8,11.0],[-75.5,10.4],[-75.7,9.4],[-76.8,8.6],[-77.35,8.65],[-77.2,7.95],[-77.5,6.9],[-77.4,5.5],[-77.3,4.0],[-78.1,2.6],[-78.9,1.4],[-77.4,0.4],[-76.3,0.4],[-75.3,-0.1],[-74.0,-1.0],[-72.5,-2.4],[-70.0,-4.2],[-69.7,-2.2],[-69.4,-1.1],[-69.9,1.0],[-67.1,1.8],[-67.0,2.8],[-67.6,4.5],[-67.5,6.2],[-69.0,6.2],[-70.1,6.9],[-72.0,7.0],[-72.4,8.4],[-72.9,9.2],[-72.2,11.0],[-71.3,11.9]];
+  var CT={'Bogotá':[4.71,-74.07],'Medellín':[6.25,-75.57],'Cali':[3.45,-76.53],'Barranquilla':[10.96,-74.78],'Cartagena':[10.39,-75.48],'Bucaramanga':[7.12,-73.12],'Cúcuta':[7.89,-72.5],'Santa Marta':[11.24,-74.2],'Pereira':[4.81,-75.69],'Manizales':[5.07,-75.52],'Armenia':[4.53,-75.68],'Ibagué':[4.44,-75.23],'Neiva':[2.93,-75.28],'Pasto':[1.21,-77.28],'Villavicencio':[4.15,-73.63],'Montería':[8.75,-75.88],'Valledupar':[10.47,-73.25],'Tunja':[5.54,-73.36]};
+  var MP={f:0,ready:false,dir:1};
+  function X(lo){return (lo+79.3)*32}
+  function Y(la){return (12.8-la)*31}
+  function buildMap(){
+    if(MP.ready)return;
+    var a=CT[RUTA.origen]||CT['Medellín'],b=CT[RUTA.destino]||CT['Bogotá'];
+    var ox=X(a[1]),oy=Y(a[0]),dx=X(b[1]),dy=Y(b[0]),cx=(ox+dx)/2-(dy-oy)*.28,cy=(oy+dy)/2+(dx-ox)*.28;
+    var out='M'+CO.map(function(p){return X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)}).join(' L')+'Z';
+    var rt='M'+ox+' '+oy+' Q'+cx+' '+cy+' '+dx+' '+dy;
+    var m=document.createElement('div');m.id='map';document.querySelector('.mid').appendChild(m);
+    m.innerHTML=`<svg viewBox='0 0 410 540' role='img' aria-label='Mapa del vuelo'><path d='${out}' fill='#6f8cff' opacity='.35' style='filter:blur(6px)'/><path d='${out}' fill='#14234f' stroke='#7d97ff' stroke-width='1.5' stroke-linejoin='round'/><path id='rt' d='${rt}' fill='none' stroke='rgba(255,255,255,.4)' stroke-width='1.5' stroke-dasharray='4 5'/><path id='tr' pathLength='1' d='${rt}' fill='none' stroke='#bfe9ff' stroke-width='3' stroke-linecap='round' stroke-dasharray='0.1 2' stroke-dashoffset='0' opacity='.85'/><g id='dots'></g><circle id='pu0' class='pu' cx='${ox}' cy='${oy}' r='5' fill='none' stroke='#7fd3ff' stroke-width='2' style='display:none'/><circle id='pu1' class='pu' cx='${dx}' cy='${dy}' r='5' fill='none' stroke='#7fd3ff' stroke-width='2' style='display:none'/><circle cx='${ox}' cy='${oy}' r='5' fill='#fff'/><text x='${ox+(ox>250?-9:9)}' y='${oy+4}' text-anchor='${ox>250?'end':'start'}' fill='#dfe6ff' font-size='12'>${RUTA.origen}</text><circle cx='${dx}' cy='${dy}' r='5' fill='#fff'/><text x='${dx+(dx>250?-9:9)}' y='${dy+4}' text-anchor='${dx>250?'end':'start'}' fill='#dfe6ff' font-size='12'>${RUTA.destino}</text><g id='jet' style='cursor:pointer'><g transform='scale(1.15)' style='filter:drop-shadow(0 0 5px #7fd3ff)'><path d='M-14 -2 L-22 -6 L-22 -3 L-18 0 L-22 3 L-22 6 L-14 2Z' fill='#cfe9fa'/><path d='M8 -3 L-14 -19 L-18 -19 L-16 -3Z M8 3 L-14 19 L-18 19 L-16 3Z' fill='#fff'/><path d='M14 -2.5 L10 -8 L8 -8 L10 -2.5Z M14 2.5 L10 8 L8 8 L10 2.5Z' fill='#e6f4ff'/><path d='M28 0 Q20 -3 8 -3.4 L-16 -3 L-20 0 L-16 3 L8 3.4 Q20 3 28 0Z' fill='#fff'/><path d='M18 -1 Q22 0 18 1 Q15 0 18 -1Z' fill='#2a86c9'/></g></g></svg>`;
+    MP.path=$('rt');MP.trail=$('tr');MP.jet=$('jet');MP.L=MP.path.getTotalLength();
+    var g=$('dots');
+    S.forEach(function(s,k){if(!s.big)return;var pt=MP.path.getPointAtLength(mf(k)*MP.L),c=document.createElementNS('http://www.w3.org/2000/svg','circle');
+      c.setAttribute('cx',pt.x);c.setAttribute('cy',pt.y);c.setAttribute('r',s.big?5:2.2);c.setAttribute('fill',s.big?'#ff6f91':'#fff');
+      if(s.big){c.setAttribute('stroke','#fff');c.setAttribute('stroke-width','1.5')}g.appendChild(c)});
+    MP.jet.onclick=function(){heart();heart()};
+    MP.ready=true;mapSet(0);
+  }
+  function mapSet(f){
+    MP.f=f;var L=MP.L,pt=MP.path.getPointAtLength(f*L),q=MP.path.getPointAtLength(Math.min(L,f*L+1)),ang;
+    if(f*L+1>L){var q0=MP.path.getPointAtLength(L-1);ang=Math.atan2(pt.y-q0.y,pt.x-q0.x)}else ang=Math.atan2(q.y-pt.y,q.x-pt.x);
+    if(MP.dir<0)ang+=Math.PI;MP.jet.setAttribute('transform','translate('+pt.x+' '+pt.y+') rotate('+ang*180/Math.PI+')');
+    MP.trail.setAttribute('stroke-dashoffset',MP.dir>=0?-(f-0.1):-f);
+  }
+  function mf(k){var s=S[k];if(s.k in DEST)return DEST[s.k];if(k===0)return 0;if(k===N-1)return 1;return .5+.08*Math.sin(k*1.3)}
+  function arrive(k,f){['pu0','pu1'].forEach(function(id){var e=$(id);if(e)e.style.display='none'});
+    if(S[k].big||k===0||k===N-1){var e=$(f>=.5?'pu1':'pu0');if(e)e.style.display=''}}
+  function mapTo(k,inst){
+    if(!MP.ready)return;var to=mf(k);
+    if(inst){mapSet(to);arrive(k,to);return}
+    var from=MP.f,t0=performance.now(),du=S[k].big?5000:1800;MP.dir=to>=from?1:-1;
+    (function fr(t){var p=Math.min(1,(t-t0)/du),e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;mapSet(from+(to-from)*e);if(p<1)requestAnimationFrame(fr);else arrive(k,to)})(t0);
+  }
+
+  /* ===== PASAPORTE (libreta) ===== */
+  $('pp').onclick=function(){
+    var dl=$('ppd'),pages=Math.ceil(N/6),pg=-1;
+    function mini(k){var s=S[k],on=k<=maxv,b=el('button','ms ms'+(k%3)+(s.big?' big':'')+(on?' on':''));
+      if(on){b.style.setProperty('--r',((k*37)%21-10)+'deg');b.style.color=['#c0305a','#2c5fd1','#1f8a62'][k%3];
+        b.appendChild(el('b','',s.d.toLocaleDateString('es-CO',{day:'numeric',month:'short'}).replace('.','')));
+        b.appendChild(el('span','',s.d.getFullYear()+' · '+(s.big?'Aterrizaje':'Escala '+(k+1))));
+        b.setAttribute('aria-label',s.t);b.onclick=function(){dl.close();go(k,true)}}
+      else{b.disabled=true;b.setAttribute('aria-label','Escala pendiente')}
+      return b}
+    function draw(){
+      dl.innerHTML='';dl.className='lib';
+      if(pg<0){
+        var c=el('button','cover');c.appendChild(el('div','em','✈'));c.appendChild(el('h2','','Pasaporte'));
+        c.appendChild(el('span','','Vuelo 0617'));c.appendChild(el('span','','Piloto Juliana'));c.appendChild(el('small','','Toca para abrir'));
+        c.onclick=function(){pg=0;draw()};dl.appendChild(c);
+      }else{
+        var h=el('div','hoja');
+        if(pg===0){
+          h.appendChild(el('h3','','Datos del piloto'));
+          if(FOTO_PILOTO){var im=el('img','foto');im.src=FOTO_PILOTO;im.alt='Juliana';h.appendChild(im)}else h.appendChild(el('div','foto','Foto'));
+          [['Nombre','Juliana'],['Cargo','Piloto al mando'],['Copiloto','Samuel'],['Vuelo','0617'],['Expedido','17 de junio de 2025'],['Válido hasta','17 de diciembre de 2026']].forEach(function(r){
+            var p=el('p','f');p.appendChild(el('small','',r[0]+': '));p.appendChild(el('b','',r[1]));h.appendChild(p)});
+        }else{
+          h.appendChild(el('h3','','Sellos '+pg+' de '+pages));
+          var g=el('div','g6');for(var k=(pg-1)*6;k<Math.min(N,pg*6);k++)g.appendChild(mini(k));h.appendChild(g);
+        }
+        dl.appendChild(h);
+      }
+      var nv=el('div','nav'),cl=el('button','x','Cerrar');cl.onclick=function(){dl.close()};nv.appendChild(cl);
+      if(pg>=0){
+        var pv=el('button','x','‹');pv.setAttribute('aria-label','Página anterior');pv.onclick=function(){pg--;draw()};nv.appendChild(pv);
+        if(pg<pages){var nx=el('button','x','›');nx.setAttribute('aria-label','Página siguiente');nx.onclick=function(){pg++;draw()};nv.appendChild(nx)}
+      }
+      dl.appendChild(nv);
+    }
+    draw();dl.showModal();
+  };
+
+  /* ===== CONSTELACIÓN (reemplaza el mapa) ===== */
+  var HX=[],CM=[60,500],CSM=[340,62];
+  var ARC={'2026-01-20':[30,150],'2026-05-28':[372,430],'2026-07-08':[200,40]};
+  function heartPts(n){var a=[],i,t,x,y;for(i=0;i<n;i++){t=Math.PI+2*Math.PI*i/(n-1);x=16*Math.pow(Math.sin(t),3);y=13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t);a.push([200+x*11,290-(y+2.5)*11])}return a}
+  function bez(a,c,b,t){var u=1-t;return [u*u*a[0]+2*u*t*c[0]+t*t*b[0],u*u*a[1]+2*u*t*c[1]+t*t*b[1]]}
+  function setJet(x,y,a){MP.x=x;MP.y=y;MP.a=a;MP.jet.setAttribute('transform','translate('+x+' '+y+') rotate('+a*180/Math.PI+')')}
+  function buildMap(){
+    if(MP.ready)return;
+    HX=heartPts(N);
+    var m=document.createElement('div');m.id='map';document.querySelector('.mid').appendChild(m);
+    var bg='',i;for(i=0;i<40;i++)bg+=`<circle cx='${(Math.random()*400).toFixed(0)}' cy='${(Math.random()*540).toFixed(0)}' r='${(Math.random()*1.1+.3).toFixed(1)}' fill='#fff' opacity='${(Math.random()*.5+.2).toFixed(2)}'/>`;
+    var full='M'+HX.map(function(p){return p[0].toFixed(1)+' '+p[1].toFixed(1)}).join(' L');
+    var st='';HX.forEach(function(p,k){var big=S[k].big;st+=`<circle id='st${k}' cx='${p[0].toFixed(1)}' cy='${p[1].toFixed(1)}' r='${big?6:3}' fill='${big?'#7fd3ff':'#fff'}' opacity='.25' style='transition:opacity .6s'/>`});
+    var ar='';Object.keys(ARC).forEach(function(k,j){var c=ARC[k];ar+=`<path id='ar${j}' d='M${CM[0]} ${CM[1]} Q${c[0]} ${c[1]} ${CSM[0]} ${CSM[1]}' fill='none' stroke='#7fd3ff' stroke-width='2' stroke-linecap='round' opacity='0' style='transition:opacity .8s;filter:drop-shadow(0 0 4px #7fd3ff)'/>`});
+    m.innerHTML=`<svg viewBox='0 0 400 540' role='img' aria-label='Constelación del vuelo'>${bg}<path d='${full}' fill='none' stroke='rgba(255,255,255,.3)' stroke-width='1' stroke-dasharray='3 5'/><path id='lit' fill='none' stroke='#bfe9ff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' style='filter:drop-shadow(0 0 3px #7fd3ff)'/>${ar}${st}<circle id='pu0' class='pu' cx='${CM[0]}' cy='${CM[1]}' r='5' fill='none' stroke='#7fd3ff' stroke-width='2' style='display:none'/><circle id='pu1' class='pu' cx='${CSM[0]}' cy='${CSM[1]}' r='5' fill='none' stroke='#7fd3ff' stroke-width='2' style='display:none'/><circle cx='${CM[0]}' cy='${CM[1]}' r='5' fill='#fff'/><text x='${CM[0]+10}' y='${CM[1]+4}' fill='#dfe6ff' font-size='12'>${RUTA.origen}</text><circle cx='${CSM[0]}' cy='${CSM[1]}' r='5' fill='#fff'/><text x='${CSM[0]-10}' y='${CSM[1]+4}' text-anchor='end' fill='#dfe6ff' font-size='12'>${RUTA.destino}</text><g id='jet' style='cursor:pointer'><g transform='scale(.9)' style='filter:drop-shadow(0 0 5px #7fd3ff)'><path d='M-14 -2 L-22 -6 L-22 -3 L-18 0 L-22 3 L-22 6 L-14 2Z' fill='#cfe9fa'/><path d='M8 -3 L-14 -19 L-18 -19 L-16 -3Z M8 3 L-14 19 L-18 19 L-16 3Z' fill='#fff'/><path d='M14 -2.5 L10 -8 L8 -8 L10 -2.5Z M14 2.5 L10 8 L8 8 L10 2.5Z' fill='#e6f4ff'/><path d='M28 0 Q20 -3 8 -3.4 L-16 -3 L-20 0 L-16 3 L8 3.4 Q20 3 28 0Z' fill='#fff'/><path d='M18 -1 Q22 0 18 1 Q15 0 18 -1Z' fill='#2a86c9'/></g></g></svg>`;
+    MP.jet=$('jet');MP.jet.onclick=function(){heart();heart()};
+    MP.ready=true;
+    setJet(HX[0][0],HX[0][1],Math.atan2(HX[1][1]-HX[0][1],HX[1][0]-HX[0][0]));lightUp(0);
+  }
+  function lightUp(k){
+    var n=Math.max(maxv,k),d='',i,e;
+    for(i=0;i<N;i++){e=$('st'+i);if(i<=n){d+=(i?' L':'M')+HX[i][0].toFixed(1)+' '+HX[i][1].toFixed(1)}if(e)e.setAttribute('opacity',i<=n?'1':'.25')}
+    $('lit').setAttribute('d',d);
+    Object.keys(ARC).forEach(function(key,j){var on=S.some(function(s,x){return s.k===key&&x<=n});$('ar'+j).setAttribute('opacity',on?'.85':'0')});
+  }
+  function arrive(k){
+    ['pu0','pu1'].forEach(function(id){var e=$(id);if(e)e.style.display='none'});
+    var s=S[k];if(s.k in ARC){var e=$(DEST[s.k]?'pu1':'pu0');if(e)e.style.display=''}
+  }
+  function mapTo(k,inst){
+    if(!MP.ready)return;
+    var s=S[k],sp=s.k in ARC,dest=sp?(DEST[s.k]?CSM:CM):HX[k];
+    if(inst){var nx=HX[Math.min(k+1,N-1)];setJet(dest[0],dest[1],sp?(DEST[s.k]?-0.8:2.4):Math.atan2(nx[1]-HX[k][1],nx[0]-HX[k][0]));lightUp(k);arrive(k);return}
+    var from=[MP.x,MP.y],legs=[];
+    if(sp){var src=DEST[s.k]?CM:CSM,c=ARC[s.k];
+      legs.push({du:1200,f:function(t){return [from[0]+(src[0]-from[0])*t,from[1]+(src[1]-from[1])*t]}});
+      legs.push({du:3800,f:function(t){return bez(CM,c,CSM,DEST[s.k]?t:1-t)}});
+    }else legs.push({du:1800,f:function(t){return [from[0]+(dest[0]-from[0])*t,from[1]+(dest[1]-from[1])*t]}});
+    var li=0,t0=performance.now(),px=MP.x,py=MP.y;
+    (function fr(t){
+      var L=legs[li],p=Math.min(1,(t-t0)/L.du),e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2,q=L.f(e);
+      if(Math.hypot(q[0]-px,q[1]-py)>.05)MP.a=Math.atan2(q[1]-py,q[0]-px);
+      setJet(q[0],q[1],MP.a);px=q[0];py=q[1];
+      if(p<1)requestAnimationFrame(fr);
+      else if(++li<legs.length){t0=performance.now();requestAnimationFrame(fr)}
+      else{lightUp(k);arrive(k)}
+    })(t0);
+  }
+
+  var ctx=null,mid=null,mb=$('music'),notes=[261.63,329.63,392,523.25,392,329.63,293.66,349.23,440,587.33,440,349.23];
+  function tone(f,t){var o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=f;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.08,t+.05);g.gain.exponentialRampToValueAtTime(.001,t+1.4);
+    o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+1.5)}
+  mb.onclick=function(){var on=mb.getAttribute('aria-pressed')!=='true';mb.setAttribute('aria-pressed',on);mb.textContent=on?'Pausar':'Música';
+    if(on){var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ctx=ctx||new AC();if(ctx.state==='suspended')ctx.resume();
+      var n=0;mid=setInterval(function(){tone(notes[n%notes.length],ctx.currentTime);n++},650)}else clearInterval(mid)};
+})();
+</script>
+</body>
+</html>
